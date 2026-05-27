@@ -8,17 +8,30 @@ exports.register = (req, res) => {
     return res.status(400).json({ message: 'All fields are required' });
 
   db.query('SELECT * FROM users WHERE email = ?', [email], async (err, results) => {
+    if (err) {
+      console.error('Register select error:', err);
+      return res.status(500).json({ message: 'Server error' });
+    }
+
     if (results.length > 0)
       return res.status(400).json({ message: 'Email already registered' });
 
-    const hashed = await bcrypt.hash(password, 10);
-    db.query('INSERT INTO users (name, email, password) VALUES (?, ?, ?)',
-      [name, email, hashed],
-      (err) => {
-        if (err) return res.status(500).json({ message: 'Server error' });
-        res.status(201).json({ message: 'Registered successfully' });
-      }
-    );
+    try {
+      const hashed = await bcrypt.hash(password, 10);
+      db.query('INSERT INTO users (name, email, password) VALUES (?, ?, ?)',
+        [name, email, hashed],
+        (err) => {
+          if (err) {
+            console.error('Register insert error:', err);
+            return res.status(500).json({ message: 'Server error' });
+          }
+          res.status(201).json({ message: 'Registered successfully' });
+        }
+      );
+    } catch (hashErr) {
+      console.error('Password hashing error:', hashErr);
+      res.status(500).json({ message: 'Server error' });
+    }
   });
 };
 
