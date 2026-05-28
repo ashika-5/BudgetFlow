@@ -26,14 +26,16 @@ export default function BudgetPlanner() {
     setForm({ category_id: "", amount: "", month: "" });
     load();
   };
+
   const handleDelete = async (id) => {
     if (window.confirm("Delete?")) {
       await API.delete(`/budgets/${id}`);
       load();
     }
   };
-  const getSpent = (b) =>
-    transactions
+
+  const getSpent = (b) => {
+    return transactions
       .filter(
         (t) =>
           t.type === "expense" &&
@@ -41,6 +43,7 @@ export default function BudgetPlanner() {
           t.date?.startsWith(b.month),
       )
       .reduce((s, t) => s + parseFloat(t.amount), 0);
+  };
 
   return (
     <div>
@@ -52,6 +55,7 @@ export default function BudgetPlanner() {
           <FiPlus /> Set Budget
         </button>
       </TopBar>
+
       <div className="card">
         {budgets.length === 0 ? (
           <div className="empty-state">
@@ -154,6 +158,7 @@ export default function BudgetPlanner() {
           })
         )}
       </div>
+
       {showModal && (
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
@@ -225,5 +230,3 @@ export default function BudgetPlanner() {
     </div>
   );
 }
-// This file is part of SmartBudget. it is for planning the budget
-aca aljd;lac ajl; d; a

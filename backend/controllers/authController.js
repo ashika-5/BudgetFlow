@@ -1,60 +1,72 @@
-const db = require('../config/db');
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
+const db = require("../config/db");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
 exports.register = (req, res) => {
   const { name, email, password } = req.body;
   if (!name || !email || !password)
-    return res.status(400).json({ message: 'All fields are required' });
+    return res.status(400).json({ message: "All fields are required" });
 
-  db.query('SELECT * FROM users WHERE email = ?', [email], async (err, results) => {
-    if (err) {
-      console.error('Register select error:', err);
-      return res.status(500).json({ message: 'Server error' });
-    }
+  db.query(
+    "SELECT * FROM users WHERE email = ?",
+    [email],
+    async (err, results) => {
+      if (err) {
+        console.error("Register select error:", err);
+        return res.status(500).json({ message: "Server error" });
+      }
 
-    if (results.length > 0)
-      return res.status(400).json({ message: 'Email already registered' });
+      if (results.length > 0)
+        return res.status(400).json({ message: "Email already registered" });
 
-    try {
-      const hashed = await bcrypt.hash(password, 10);
-      db.query('INSERT INTO users (name, email, password) VALUES (?, ?, ?)',
-        [name, email, hashed],
-        (err) => {
-          if (err) {
-            console.error('Register insert error:', err);
-            return res.status(500).json({ message: 'Server error' });
-          }
-          res.status(201).json({ message: 'Registered successfully' });
-        }
-      );
-    } catch (hashErr) {
-      console.error('Password hashing error:', hashErr);
-      res.status(500).json({ message: 'Server error' });
-    }
-  });
+      try {
+        const hashed = await bcrypt.hash(password, 10);
+        db.query(
+          "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
+          [name, email, hashed],
+          (err) => {
+            if (err) {
+              console.error("Register insert error:", err);
+              return res.status(500).json({ message: "Server error" });
+            }
+            res.status(201).json({ message: "Registered successfully" });
+          },
+        );
+      } catch (hashErr) {
+        console.error("Password hashing error:", hashErr);
+        res.status(500).json({ message: "Server error" });
+      }
+    },
+  );
 };
 
 exports.login = (req, res) => {
   const { email, password } = req.body;
   if (!email || !password)
-    return res.status(400).json({ message: 'All fields are required' });
+    return res.status(400).json({ message: "All fields are required" });
 
-  db.query('SELECT * FROM users WHERE email = ?', [email], async (err, results) => {
-    if (err || results.length === 0)
-      return res.status(400).json({ message: 'Invalid email or password' });
+  db.query(
+    "SELECT * FROM users WHERE email = ?",
+    [email],
+    async (err, results) => {
+      if (err || results.length === 0)
+        return res.status(400).json({ message: "Invalid email or password" });
 
-    const user = results[0];
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch)
-      return res.status(400).json({ message: 'Invalid email or password' });
+      const user = results[0];
+      const isMatch = await bcrypt.compare(password, user.password);
+      if (!isMatch)
+        return res.status(400).json({ message: "Invalid email or password" });
 
-    const token = jwt.sign(
-      { id: user.id, name: user.name },
-      process.env.JWT_SECRET,
-      { expiresIn: '7d' }
-    );
+      const token = jwt.sign(
+        { id: user.id, name: user.name },
+        process.env.JWT_SECRET,
+        { expiresIn: "7d" },
+      );
 
-    res.json({ token, user: { id: user.id, name: user.name, email: user.email } });
-  });
+      res.json({
+        token,
+        user: { id: user.id, name: user.name, email: user.email },
+      });
+    },
+  );
 };
