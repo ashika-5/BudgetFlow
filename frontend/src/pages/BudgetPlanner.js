@@ -121,7 +121,7 @@ export default function BudgetPlanner() {
                     >
                       {over
                         ? "⚠️ Over budget!"
-                        : `RM ${(parseFloat(b.amount) - spent).toFixed(2)} left`}
+                        : `Rs ${(parseFloat(b.amount) - spent).toFixed(2)} left`}
                     </p>
                   </div>
                   <button

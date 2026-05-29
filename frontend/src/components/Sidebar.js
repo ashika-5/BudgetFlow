@@ -53,7 +53,7 @@ export default function Sidebar() {
           <div style={s.avatar}>{user.name?.charAt(0)}</div>
           <div>
             <div style={{ fontSize: '13px', fontWeight: '600', color: '#fff' }}>{user.name}</div>
-            <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)' }}>Premium</div>
+            <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)' }}>Member</div>
           </div>
         </div>
       </div>
